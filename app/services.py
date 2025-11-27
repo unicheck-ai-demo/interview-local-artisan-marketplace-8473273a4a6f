@@ -4,7 +4,7 @@ from django.contrib.gis.geos import Point
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from app.models import Customer, Delivery, Order, OrderItem, Product, ProductCategory, VendorProfile
+from app.models import Order, OrderItem, Product, VendorProfile
 
 
 def get_redis_conn():
@@ -20,17 +20,6 @@ def create_vendor_profile(user, store_name, contact_email, **extra_fields):
     return VendorProfile.objects.create(user=user, store_name=store_name, contact_email=contact_email, **extra_fields)
 
 
-def update_vendor_profile(vendor_profile: VendorProfile, **data):
-    for key, value in data.items():
-        setattr(vendor_profile, key, value)
-    vendor_profile.save()
-    return vendor_profile
-
-
-def create_product_category(name, description='', parent=None):
-    return ProductCategory.objects.create(name=name, description=description, parent=parent)
-
-
 def create_product(vendor, category, name, price, stock, description='', image=None):
     return Product.objects.create(
         vendor=vendor,
@@ -41,21 +30,6 @@ def create_product(vendor, category, name, price, stock, description='', image=N
         description=description,
         image=image,
     )
-
-
-def update_product(product: Product, **data):
-    for key, value in data.items():
-        setattr(product, key, value)
-    product.save()
-    return product
-
-
-def create_customer(user, address='', location=None, phone_number=''):
-    return Customer.objects.create(user=user, address=address, location=location, phone_number=phone_number)
-
-
-def get_available_products():
-    return Product.objects.filter(is_active=True, stock__gt=0)
 
 
 def is_customer_eligible_for_delivery(vendor: VendorProfile, customer_location: Point) -> bool:
@@ -97,19 +71,6 @@ def create_order(customer, vendor, items):
         transaction.set_rollback(True)
         raise e
     return order
-
-
-@transaction.atomic
-def update_order_status(order: Order, status: str):
-    if status not in Order.Status.values:
-        raise ValidationError('Invalid order status')
-    order.status = status
-    order.save()
-    return order
-
-
-def create_delivery(order, method, address=None, location=None):
-    return Delivery.objects.create(order=order, method=method, address=address or '', location=location)
 
 
 def vendor_sales_report(vendor_id, window='day'):

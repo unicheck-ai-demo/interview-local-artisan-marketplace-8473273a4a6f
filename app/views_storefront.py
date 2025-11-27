@@ -29,7 +29,7 @@ def product_search(request):
     query = request.GET.get('q', '')
     products = Product.objects.filter(is_active=True)
     if query:
-        products = products.filter(name__exact=query)
+        products = products.filter(name__icontains=query)
     paginator = Paginator(products, 16)
     page_number = request.GET.get('page')
     page = paginator.get_page(page_number)

@@ -6,7 +6,6 @@ from app.models import Product, ProductCategory, VendorProfile
 
 
 @pytest.mark.django_db
-@pytest.mark.xfail(strict=True)
 def test_search_includes_matching_products(client):
     user = get_user_model().objects.create_user(username='vendor', password='pw')
     vendor = VendorProfile.objects.create(user=user, store_name='TestStore', contact_email='test@store.com')

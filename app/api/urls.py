@@ -21,7 +21,7 @@ router.register(r'deliveries', DeliveryViewSet, basename='delivery')
 
 urlpatterns = [
     path('', include(router.urls)),
-    path('health/', HealthCheckView.as_view(), name='health-check'),
+    path('health-check/', HealthCheckView.as_view(), name='health-check'),
 ]
 
 app_name = 'api'

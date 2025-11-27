@@ -8,13 +8,12 @@ from app.models import Customer, Delivery, Order, OrderItem, Product, ProductCat
 
 
 def get_redis_conn():
-    url = getattr(settings, 'REDIS_URL', getattr(settings, 'CACHE_URL', None) or settings.CACHES['default']['LOCATION'])
-    if url.startswith('redis://'):
-        url = url.replace('redis://', '')
-    host_port_db = url.split('/')[-1]
-    host_port = url.split('/')[2]
-    host, port = host_port.split(':')
-    return redis.Redis(host=host, port=int(port), db=int(host_port_db))
+    cache_url = settings.CACHES['default']['LOCATION']
+    url = cache_url.split('//')[1] if cache_url.startswith('redis://') else cache_url
+    parts = url.split('/')
+    host, port = parts[0].split(':')
+    db = int(parts[1]) if len(parts) > 1 else 0
+    return redis.Redis(host=host, port=int(port), db=db)
 
 
 def create_vendor_profile(user, store_name, contact_email, **extra_fields):
@@ -67,7 +66,6 @@ def is_customer_eligible_for_delivery(vendor: VendorProfile, customer_location: 
 
 @transaction.atomic
 def create_order(customer, vendor, items):
-    # items: list of dicts with 'product' and 'quantity'
     order_total = 0
     order = Order(customer=customer, vendor=vendor, status=Order.Status.PENDING, total_amount=0)
     order.save()
@@ -75,7 +73,6 @@ def create_order(customer, vendor, items):
         for item in items:
             product = Product.objects.select_for_update().get(pk=item['product'].pk)
             quantity = item['quantity']
-            # Use Redis for stock: Reduce DB load and race risk
             stock_key = f'product:{product.pk}:stock'
             conn = get_redis_conn()
             redis_stock = conn.get(stock_key)

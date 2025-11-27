@@ -42,16 +42,74 @@ Good luck and enjoy!
 
 ## About Project
 
+A production-like Django-based e-commerce platform that connects local artisans selling handmade goods with nearby customers, featuring inventory management, order processing, and delivery coordination. The service is designed to handle complex product categories, vendor profiles, customer orders, and transaction workflows. Users can browse products, place orders, and coordinate pickup or local delivery, while vendors manage listings, track sales, and receive payments. The platform uses PostgreSQL for relational data management, Redis for caching and session tracking, and DRF for a clean API layer.
+
+[see more details](docs/)
+
 ### Tech Stack
 
 - Python: 3.11
 - Django: 4
-- Celery: 5
 - API: Django REST Framework
 - Database: PostgreSQL 15
 - Caching: Redis 7
 - Testing: Pytest, Pytest-Django
 - Dependency Management: `requirements.txt`
+
+
+### Project Structure Overview
+```bash
+> tree -a --gitignore /app 
+.
+├── .env.example
+├── Dockerfile
+├── Makefile
+├── README.md
+├── app
+│   ├── api
+│   │   ├── serializers.py
+│   │   ├── urls.py
+│   │   └── views.py
+│   ├── apps.py
+│   ├── migrations
+│   │   └── 0001_initial.py
+│   ├── models.py
+│   ├── services.py
+│   ├── tasks.py
+│   ├── urls_storefront.py
+│   └── views_storefront.py
+├── config
+│   ├── asgi.py
+│   ├── celery.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── docker-compose.yml
+├── docs
+│   └── README.md
+├── infra
+│   └── Dockerfile
+├── manage.py
+├── pyproject.toml
+├── requirements.txt
+├── templates
+│   └── storefront
+│       ├── index.html
+│       ├── product_search.html
+│       ├── vendor_detail.html
+│       └── vendor_list.html
+└── tests
+    ├── api
+    │   ├── test_api.py
+    │   ├── test_auth.py
+    │   └── test_heapth.py
+    ├── conftest.py
+    ├── test_models.py
+    └── test_services.py
+
+11 directories, 35 files
+
+```
 
 ---
 Contact: [info@unicheck.ai](mailto:info@unicheck.ai)

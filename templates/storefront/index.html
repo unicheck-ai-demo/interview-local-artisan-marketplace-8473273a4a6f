@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><title>Artisan Marketplace</title></head>
+<body>
+<h2>Featured Products</h2>
+<ul>
+{% for product in products %}
+    <li>{{ product.name }} | ${{ product.price }} | {{ product.vendor.store_name }}</li>
+{% endfor %}
+</ul>
+<h2>Vendors</h2>
+<ul>
+{% for vendor in vendors %}
+    <li><a href="{% url 'storefront-vendor-detail' vendor.pk %}">{{ vendor.store_name }}</a></li>
+{% endfor %}
+</ul>
+<a href="{% url 'storefront-product-search' %}">Search Products</a> | <a href="{% url 'storefront-vendor-list' %}">All Vendors</a>
+</body></html>

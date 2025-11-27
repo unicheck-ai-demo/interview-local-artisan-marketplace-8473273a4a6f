@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><title>Product Search</title></head>
+<body>
+<h2>Search Products</h2>
+<form method="get" action="">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by name"/>
+    <input type="submit" value="Search"/>
+</form>
+<ul>
+{% for product in products %}
+  <li>{{ product.name }} | ${{ product.price }} | {{ product.vendor.store_name }}</li>
+{% empty %}
+  <li>No products found.</li>
+{% endfor %}
+</ul>
+{% if products.has_other_pages %}
+  {% if products.has_previous %}<a href="?q={{ q }}&page={{ products.previous_page_number }}">Prev</a>{% endif %}
+  Page {{ products.number }} of {{ products.paginator.num_pages }}
+  {% if products.has_next %}<a href="?q={{ q }}&page={{ products.next_page_number }}">Next</a>{% endif %}
+{% endif %}
+<a href="{% url 'storefront-index' %}">Home</a>
+</body></html>

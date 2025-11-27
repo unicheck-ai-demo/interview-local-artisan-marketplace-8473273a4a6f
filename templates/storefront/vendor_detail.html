@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><title>{{ vendor.store_name }}</title></head>
+<body>
+<h2>{{ vendor.store_name }}</h2>
+<p>{{ vendor.description }}</p>
+<h3>Products</h3>
+<ul>
+{% for product in products %}
+  <li>{{ product.name }} | ${{ product.price }}</li>
+{% empty %}
+  <li>No products available.</li>
+{% endfor %}
+</ul>
+<a href="{% url 'storefront-vendor-list' %}">All Vendors</a> | <a href="{% url 'storefront-index' %}">Home</a>
+</body></html>

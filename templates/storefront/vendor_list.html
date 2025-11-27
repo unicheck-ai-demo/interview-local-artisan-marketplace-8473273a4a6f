@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><title>Vendors</title></head>
+<body>
+<h2>Vendors</h2>
+<ul>
+{% for vendor in vendors %}
+    <li><a href="{% url 'storefront-vendor-detail' vendor.pk %}">{{ vendor.store_name }}</a></li>
+{% endfor %}
+</ul>
+{% if vendors.has_other_pages %}
+  {% if vendors.has_previous %}<a href="?page={{ vendors.previous_page_number }}">Prev</a>{% endif %}
+  Page {{ vendors.number }} of {{ vendors.paginator.num_pages }}
+  {% if vendors.has_next %}<a href="?page={{ vendors.next_page_number }}">Next</a>{% endif %}
+{% endif %}
+<a href="{% url 'storefront-index' %}">Home</a>
+</body></html>

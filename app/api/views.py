@@ -1,6 +1,7 @@
+from django.contrib.gis.geos import GEOSGeometry
 from django.db import DatabaseError, connection
 from django.shortcuts import get_object_or_404
-from rest_framework import status, viewsets
+from rest_framework import decorators, status, viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,6 +17,8 @@ from app.api.serializers import (
 from app.models import Customer, Delivery, Order, Product, ProductCategory, VendorProfile
 from app.services import (
     create_order,
+    is_customer_eligible_for_delivery,
+    vendor_sales_report,
 )
 
 
@@ -35,8 +38,34 @@ class VendorProfileViewSet(viewsets.ModelViewSet):
     serializer_class = VendorProfileSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    @decorators.action(
+        detail=True, methods=['post'], url_path='delivery-eligibility', permission_classes=[IsAuthenticatedOrReadOnly]
+    )
+    def delivery_eligibility(self, request, pk=None):
+        vendor = self.get_object()
+        data = request.data
+        location = data.get('location')
+        if not location:
+            return Response({'eligible': False, 'detail': 'Location required (GeoJSON or [x,y])'}, status=400)
+        try:
+            if isinstance(location, str):
+                point = GEOSGeometry(location)
+            else:
+                point = GEOSGeometry(f'POINT({location[0]} {location[1]})', srid=4326)
+        except Exception:
+            return Response({'eligible': False, 'detail': 'Invalid location geometry'}, status=400)
+        eligible = is_customer_eligible_for_delivery(vendor, point)
+        return Response({'eligible': eligible})
+
+    @decorators.action(
+        detail=True, methods=['get'], url_path='sales-report', permission_classes=[IsAuthenticatedOrReadOnly]
+    )
+    def sales_report(self, request, pk=None):
+        vendor = self.get_object()
+        window = request.query_params.get('window', 'day')
+        qs = vendor_sales_report(vendor.id, window=window)
+        data = [{'period': row['period'], 'total_sales': row['total_sales']} for row in qs]
+        return Response({'vendor_id': vendor.id, 'window': window, 'report': data})
 
 
 class ProductCategoryViewSet(viewsets.ModelViewSet):
